@@ -15,20 +15,27 @@ public sealed class PieceTextures
     private readonly Texture2D[] _textures = new Texture2D[Piece.CodeCount];
     private bool _loaded;
 
-    public void Load(string directory)
+    public void Load(string directory = "")
     {
+        var assembly = typeof(PieceTextures).Assembly;
+
         for (var color = Piece.White; color <= Piece.Black; color++)
         {
             for (var type = Piece.Pawn; type <= Piece.King; type++)
             {
-                var path = Path.Combine(directory, $"{ColorNames[color]}-{TypeNames[type]}.png");
+                var name = $"Assets.{ColorNames[color]}-{TypeNames[type]}.png";
 
-                if (!File.Exists(path))
-                    throw new FileNotFoundException($"Missing piece image: {path}");
+                using var stream = assembly.GetManifestResourceStream(name)
+                    ?? throw new FileNotFoundException($"Missing embedded piece image: {name}");
+                using var ms = new MemoryStream();
+                stream.CopyTo(ms);
 
-                var texture = Raylib.LoadTexture(path);
+                var image = Raylib.LoadImageFromMemory(".png", ms.ToArray());
+                var texture = Raylib.LoadTextureFromImage(image);
+                Raylib.UnloadImage(image);
+
                 if (texture.Id == 0)
-                    throw new InvalidOperationException($"Could not load piece image: {path}");
+                    throw new InvalidOperationException($"Could not load piece image: {name}");
 
                 Raylib.GenTextureMipmaps(ref texture);
                 Raylib.SetTextureFilter(texture, TextureFilter.Trilinear);
