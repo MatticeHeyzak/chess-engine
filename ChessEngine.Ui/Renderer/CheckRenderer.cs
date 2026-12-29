@@ -9,6 +9,9 @@ public class CheckRenderer(BoardLayout layout, GameSession session) : IRenderer
 {
     public void Draw()
     {
+        if (!session.ShowsGameBoard)
+            return;
+
         var board = session.DisplayBoard;
         if (!MoveGenerator.IsInCheck(board))
             return;

@@ -12,7 +12,8 @@ public enum Screen
     Playing,
     GameOver,
     Replay,
-    Settings
+    Settings,
+    Editor
 }
 
 public enum SideChoice
@@ -32,6 +33,12 @@ public sealed class GameSession(string startFen)
     public int BotColor => PlayerColor ^ 1;
     private static readonly int[] PieceValues = [0, 1, 3, 3, 5, 9, 0];
     private Board _replayBoard = Fen.Parse(startFen);
+
+    // The position the current game began from. `startFen` stays the defualt for "Play as ..." in the menu.
+    private string _gameStartFen = startFen;
+
+    /// <summary>True on the screen that show the game itself (not menus or the position editor).</summary>
+    public bool ShowsGameBoard => Screen is Screen.Playing or Screen.GameOver or Ui.Screen.Replay;
 
     public int ReplayIndex { get; private set; }
 
@@ -55,9 +62,34 @@ public sealed class GameSession(string startFen)
         => CapturedBy(color).Sum(p => PieceValues[Piece.TypeOf(p)])
          - CapturedBy(color ^ 1).Sum(p => PieceValues[Piece.TypeOf(p)]);
 
-    public void Restart() => StartGame(PlayerColor == Piece.White ? SideChoice.White : SideChoice.Black);
+    public void Restart() => StartFrom(_gameStartFen, PlayerColor == Piece.White ? SideChoice.White : SideChoice.Black);
     public void ToMenu() => Screen = Screen.Menu;
     public void OpenSettings() => Screen = Screen.Settings;
+    public void OpenEditor() => Screen = Screen.Editor;
+
+    /// <summary>Starts a game from the standard start position.</summary>
+    public void StartGame(SideChoice choice) => StartFrom(startFen, choice);
+
+    /// <summary>Starts a game from any position.</summary>
+    public void StartFrom(string fen, SideChoice choice)
+    {
+        _gameStartFen = fen;
+        PlayerColor = choice switch
+        {
+            SideChoice.White => Piece.White,
+            SideChoice.Black => Piece.Black,
+            _ => Random.Shared.Next(2) == 0 ? Piece.White : Piece.Black
+        };
+
+        Board = Fen.Parse(fen);
+        GameId++;
+        Screen = Screen.Playing;
+        ResultTitle = ResultReason = "";
+        History.Clear();
+
+        // A custom position can already be mate, stalemate or a dead draw.
+        CheckGameOver();
+    }
 
     private void CheckGameOver()
     {
@@ -96,22 +128,6 @@ public sealed class GameSession(string startFen)
         Screen = Screen.GameOver;
     }
 
-    public void StartGame(SideChoice choice)
-    {
-        PlayerColor = choice switch
-        {
-            SideChoice.White => Piece.White,
-            SideChoice.Black => Piece.Black,
-            _ => Random.Shared.Next(2) == 0 ? Piece.White : Piece.Black
-        };
-
-        Board = Fen.Parse(startFen);
-        GameId++;
-        Screen = Screen.Playing;
-        ResultTitle = ResultReason = "";
-        History.Clear();
-    }
-
     public void Play(Move move)
     {
         var captured = move.IsEnPassant
@@ -133,7 +149,7 @@ public sealed class GameSession(string startFen)
     public void SetReplay(int index)
     {
         ReplayIndex = Math.Clamp(index, 0, History.Count);
-        _replayBoard = Fen.Parse(startFen);
+        _replayBoard = Fen.Parse(_gameStartFen);
         for (var i = 0; i < ReplayIndex; i++)
             _replayBoard.MakeMove(History[i].Move);
     }

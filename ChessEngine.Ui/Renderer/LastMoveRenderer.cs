@@ -7,6 +7,9 @@ public class LastMoveRenderer(BoardLayout layout, GameSession session) : IRender
 {
     public void Draw()
     {
+        if (!session.ShowsGameBoard)
+            return;
+
         var move = session.DisplayLastmove;
         if (move.IsNull)
             return;

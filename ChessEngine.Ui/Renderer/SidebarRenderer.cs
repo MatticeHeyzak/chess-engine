@@ -14,6 +14,9 @@ public class SidebarRenderer(GameSession session, BoardLayout layout) : IRendere
 
     public void Draw()
     {
+        if (!session.ShowsGameBoard)
+            return;
+
         if (session.Screen == Screen.Menu)
             return;
 

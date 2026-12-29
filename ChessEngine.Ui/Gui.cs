@@ -5,6 +5,8 @@ namespace ChessEngine.Ui;
 
 public static class Gui
 {
+    private const int WrappedLineSpacing = 2;
+
     private static bool _clickUsed;
 
     public static void BeginFrame() => _clickUsed = false;
@@ -37,13 +39,40 @@ public static class Gui
         Raylib.DrawText(text, (int)(r.X + (r.Width - w) / 2), (int)(r.Y + (r.Height - size) / 2), size, color);
     }
 
-    public static bool Button(Rectangle r, string text, bool primary = false, int fontSize = 22)
+    public static bool Button(Rectangle r, string text, bool primary = false, int fontSize = 22, bool enabled = true)
     {
-        var hover = Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(), r);
+        var hover = enabled && Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(), r);
         var color = primary ? (hover ? Theme.AccentHover : Theme.Accent)
-                            : (hover ? Theme.ButtonHover : Theme.Button);
-        Raylib.DrawRectangleRounded(r, 0.25f, 10, color);
-        TextCentered(text, r, fontSize, Theme.Text);
-        return Clicked(r);
+            : (hover ? Theme.ButtonHover : Theme.Button);
+
+        // A disabled button looks like a plain one, but with dim text.
+        Raylib.DrawRectangleRounded(r, 0.25f, 10, enabled ? color : Theme.Button);
+        TextCentered(text, r, fontSize, enabled ? Theme.Text : Theme.TextDim);
+        return enabled && Clicked(r);
+    }
+
+    /// <summary>Draws text word-wrapped to the width of <paramref name="area"/>.</summary>
+    public static void TextWrapped(string text, Rectangle area, int size, Color color)
+    {
+        var line = "";
+        var y = area.Y;
+
+        foreach (var word in text.Split(' '))
+        {
+            var candidate = line.Length == 0 ? word : $"{line} {word}";
+
+            if (line.Length > 0 && Raylib.MeasureText(candidate, size) > area.Width)
+            {
+                Raylib.DrawText(line, (int)area.X, (int)y, size, color);
+                y += size + WrappedLineSpacing;
+                line = word;
+            }
+            else
+            {
+                line = candidate;
+            }
+        }
+
+        Raylib.DrawText(line, (int)area.X, (int)y, size, color);
     }
 }

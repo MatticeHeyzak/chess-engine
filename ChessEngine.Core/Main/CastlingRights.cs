@@ -51,6 +51,17 @@ public static class CastlingRights
     public static bool Has(int rights, int right)
         => (rights & right) != 0;
 
+    /// <summary>The rights a placement allows: each needs its king and rook on their home squares.</summary>
+    public static int FromPlacement(ReadOnlySpan<int> pieces)
+        => RightIfHomed(pieces, Piece.WhiteKing, Square.E1, Piece.WhiteRook, Square.H1, WhiteKingSide)
+           | RightIfHomed(pieces, Piece.WhiteKing, Square.E1, Piece.WhiteRook, Square.A1, WhiteQueenSide)
+           | RightIfHomed(pieces, Piece.BlackKing, Square.E8, Piece.BlackRook, Square.H8, BlackKingSide)
+           | RightIfHomed(pieces, Piece.BlackKing, Square.E8, Piece.BlackRook, Square.A8, BlackQueenSide);
+
+    private static int RightIfHomed(
+        ReadOnlySpan<int> pieces, int king, int kingSquare, int rook, int rookSquare, int right)
+        => pieces[kingSquare] == king && pieces[rookSquare] == rook ? right : None;
+
     /// <summary>Parses the FEN castling field: "KQkq", "Kq", "-", ...</summary>
     public static int Parse(string field)
     {

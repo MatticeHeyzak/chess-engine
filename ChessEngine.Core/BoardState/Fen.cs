@@ -23,6 +23,8 @@ public static class Fen
 
     private const string NoEnPassant = "-";
 
+    private const string NewGameClocks = "0 1";
+
     /// <summary>Builds a board from a FEN string; throws <see cref="FormatException"/> if it is malformed.</summary>
     public static Board Parse(string fen)
     {
@@ -55,15 +57,8 @@ public static class Fen
     {
         var sb = new StringBuilder();
 
-        for (var rank = Square.MaxIndex; rank >= 0; rank--)
-        {
-            AppendRank(sb, board, rank);
-
-            if (rank > 0)
-                sb.Append('/');
-        }
-
-        sb.Append(' ').Append(board.SideToMove == Piece.White ? 'w' : 'b');
+        AppendPlacement(sb, PiecesOf(board));
+        sb.Append(' ').Append(SideToMoveChar(board.SideToMove));
         sb.Append(' ').Append(CastlingRights.ToFen(board.Castling));
         sb.Append(' ').Append(Square.ToName(board.EnPassantSquare));
         sb.Append(' ').Append(board.HalfmoveClock);
@@ -72,20 +67,53 @@ public static class Fen
         return sb.ToString();
     }
 
-    public static char PieceToChar(int piece)
+    /// <summary>
+    /// Builds a FEN from 64 piece codes (int = square, <see cref="Piece.None"/> = empty).
+    /// Castling rights are inferred from the placement and there is no en passant square.
+    /// </summary>
+    public static string FromPieces(ReadOnlySpan<int> pieces, int sideToMove)
     {
-        var chars = Piece.ColorOf(piece) == Piece.White ? WhitePieceChars : BlackPieceChars;
-        return chars[Piece.TypeOf(piece)];
+        var sb = new StringBuilder();
+
+        AppendPlacement(sb, pieces);
+        sb.Append(' ').Append(SideToMoveChar(sideToMove));
+        sb.Append(' ').Append(CastlingRights.ToFen(CastlingRights.FromPlacement(pieces)));
+        sb.Append(' ').Append(NoEnPassant);
+        sb.Append(' ').Append(NewGameClocks);
+
+        return sb.ToString();
+    }
+
+    private static int[] PiecesOf(Board board)
+    {
+        var pieces = new int[Square.Count];
+        for (var square = 0; square < Square.Count; square++)
+            pieces[square] = board.PieceAt(square);
+
+        return pieces;
+    }
+
+    private static char SideToMoveChar(int sideToMove) => sideToMove == Piece.White ? 'w' : 'b';
+
+    private static void AppendPlacement(StringBuilder sb, ReadOnlySpan<int> pieces)
+    {
+        for (var rank = Square.MaxIndex; rank >= 0; rank--)
+        {
+            AppendRank(sb, pieces, rank);
+
+            if (rank > 0)
+                sb.Append('/');
+        }
     }
 
     /// <summary>Writes one rank, collapsing runs of empty squares into a digit.</summary>
-    private static void AppendRank(StringBuilder sb, Board board, int rank)
+    private static void AppendRank(StringBuilder sb, ReadOnlySpan<int> pieces, int rank)
     {
         var empty = 0;
 
         for (var file = 0; file < Square.BoardSize; file++)
         {
-            var piece = board.PieceAt(Square.Make(file, rank));
+            var piece = pieces[Square.Make(file, rank)];
 
             if (piece == Piece.None)
             {
@@ -104,6 +132,12 @@ public static class Fen
 
         if (empty > 0)
             sb.Append(empty);
+    }
+
+    public static char PieceToChar(int piece)
+    {
+        var chars = Piece.ColorOf(piece) == Piece.White ? WhitePieceChars : BlackPieceChars;
+        return chars[Piece.TypeOf(piece)];
     }
 
     private static void ParsePlacement(Board board, string placement)

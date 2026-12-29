@@ -26,6 +26,10 @@ public class MenuRenderer(GameSession session) : IRenderer
             if (Gui.Button(r, Labels[i], primary: i == 2))
                 session.StartGame((SideChoice)i);
 
+            var setup = new Rectangle((w - bw) / 2, top + 160 + Labels.Length * (bh + gap), bw, bh);
+            if (Gui.Button(setup, "Set up position"))
+                session.OpenEditor();
+
             const float margin = 24;
             var settingsButton = new Rectangle(w - margin - 140, margin, 140, 44);
             if (Gui.Button(settingsButton, "Settings", fontSize: 20))

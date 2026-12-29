@@ -30,7 +30,7 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
 
     public void Update()
     {
-        layout.Flipped = settings.RotateBoard && session.PlayerColor == Piece.Black;
+        layout.Flipped = settings.RotateBoard && session is { PlayerColor: Piece.Black, ShowsGameBoard: true };
 
         if (!CanInteract)
         {
