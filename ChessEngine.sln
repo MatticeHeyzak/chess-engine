@@ -12,6 +12,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChessEngine.Game", "ChessEn
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChessEngine.Net.Protocol", "ChessEngine.Net.Protocol\ChessEngine.Net.Protocol.csproj", "{CC3C1753-AA8E-45FE-8C7F-760FBAC4AFAC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChessEngine.Server", "ChessEngine.Server\ChessEngine.Server.csproj", "{78C2ECB2-DCE4-47AB-AB50-83C1DD4C44E5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChessEngine.Server.Host", "ChessEngine.Server.Host\ChessEngine.Server.Host.csproj", "{B93C288B-86BF-42B0-B6FC-B1A5528F2CAC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,5 +46,13 @@ Global
 		{CC3C1753-AA8E-45FE-8C7F-760FBAC4AFAC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CC3C1753-AA8E-45FE-8C7F-760FBAC4AFAC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CC3C1753-AA8E-45FE-8C7F-760FBAC4AFAC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78C2ECB2-DCE4-47AB-AB50-83C1DD4C44E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78C2ECB2-DCE4-47AB-AB50-83C1DD4C44E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78C2ECB2-DCE4-47AB-AB50-83C1DD4C44E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78C2ECB2-DCE4-47AB-AB50-83C1DD4C44E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B93C288B-86BF-42B0-B6FC-B1A5528F2CAC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B93C288B-86BF-42B0-B6FC-B1A5528F2CAC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B93C288B-86BF-42B0-B6FC-B1A5528F2CAC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B93C288B-86BF-42B0-B6FC-B1A5528F2CAC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
