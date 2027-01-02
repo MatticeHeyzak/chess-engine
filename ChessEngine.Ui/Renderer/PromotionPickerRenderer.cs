@@ -1,12 +1,12 @@
 using System.Numerics;
-using ChessEngine.Core.BoardState;
 using ChessEngine.Core.Main;
+using ChessEngine.Ui.Play;
 using ChessEngine.Ui.Updates;
 using Raylib_cs;
 
 namespace ChessEngine.Ui.Renderer;
 
-public class PromotionPickerRenderer(GameSession session, BoardLayout layout, BoardInteraction interaction) : IRenderer
+public class PromotionPickerRenderer(Table table, BoardLayout layout, BoardInteraction interaction) : IRenderer
 {
     private static readonly Color DimColor = new(0, 0, 0, 120);
     private static readonly Color ShadowColor = new(0, 0, 0, 90);
@@ -25,7 +25,7 @@ public class PromotionPickerRenderer(GameSession session, BoardLayout layout, Bo
 
     public void Draw()
     {
-        if (!interaction.PromotionPending)
+        if (!interaction.PromotionPending || table.Game is not { } game)
             return;
 
         DrawBoardDim();
@@ -36,7 +36,7 @@ public class PromotionPickerRenderer(GameSession session, BoardLayout layout, Bo
         Raylib.DrawRectangleRounded(panel, PanelRoundness, RoundSegments, PanelColor);
 
         var mouse = new Vector2(Raylib.GetMouseX(), Raylib.GetMouseY());
-        var color = session.Board.SideToMove;
+        var color = game.Board.SideToMove;
 
         for (var i = 0; i < BoardInteraction.PromotionChoices.Length; i++)
         {

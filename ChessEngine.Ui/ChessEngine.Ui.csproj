@@ -10,17 +10,23 @@
         <SelfContained>true</SelfContained>
         <PublishSingleFile>true</PublishSingleFile>
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+        <PublishTrimmed>false</PublishTrimmed>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\ChessEngine.Core\ChessEngine.Core.csproj" />
-      <ProjectReference Include="..\ChessEngine.Net.Protocol\ChessEngine.Net.Protocol.csproj" />
-      <ProjectReference Include="..\ChessEngine.Server\ChessEngine.Server.csproj" />
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Raylib-cs" Version="8.1.0" />
+        <ProjectReference Include="..\ChessEngine.Core\ChessEngine.Core.csproj" />
+        <ProjectReference Include="..\ChessEngine.Game\ChessEngine.Game.csproj" />
+        <ProjectReference Include="..\ChessEngine.Net.Protocol\ChessEngine.Net.Protocol.csproj" />
+        <ProjectReference Include="..\ChessEngine.Server\ChessEngine.Server.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Raylib-cs" Version="8.1.0" />
     </ItemGroup>
 
     <ItemGroup>

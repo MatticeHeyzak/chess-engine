@@ -1,18 +1,19 @@
 ﻿using System.Numerics;
 using ChessEngine.Core.MoveGen;
 using ChessEngine.Ui.Appearance;
+using ChessEngine.Ui.Play;
 using Raylib_cs;
 
 namespace ChessEngine.Ui.Renderer;
 
-public class CheckRenderer(BoardLayout layout, GameSession session) : IRenderer
+public class CheckRenderer(BoardLayout layout, GameSession session, Table table) : IRenderer
 {
     public void Draw()
     {
         if (!session.ShowsGameBoard)
             return;
 
-        var board = session.DisplayBoard;
+        var board = table.DisplayBoard;
         if (!MoveGenerator.IsInCheck(board))
             return;
 

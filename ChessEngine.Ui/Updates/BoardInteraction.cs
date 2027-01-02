@@ -1,15 +1,20 @@
 using System.Numerics;
+using ChessEngine.Core.BoardState;
 using ChessEngine.Core.Main;
 using ChessEngine.Core.MoveGen;
+using ChessEngine.Game.Records;
+using ChessEngine.Ui.Play;
 using Raylib_cs;
 
 namespace ChessEngine.Ui.Updates;
 
-public sealed class BoardInteraction(GameSession session, BoardLayout layout, UserSettings settings) : IUpdatable
+public sealed class BoardInteraction(GameSession session, Table table, BoardLayout layout, UserSettings settings)
+    : IUpdatable
 {
     public static readonly int[] PromotionChoices = [Piece.Queen, Piece.Rook, Piece.Bishop, Piece.Knight];
 
     private readonly List<Move> _moves = [];
+    private ulong _selectionHash;
 
     public int Selected { get; private set; } = Square.None;
     public int DragFrom { get; private set; } = Square.None;
@@ -18,7 +23,9 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
     public bool PromotionPending => PromotionSquare != Square.None;
     public IReadOnlyList<Move> Moves => _moves;
 
-    private bool CanInteract => session.Screen == Screen.Playing && session.Board.SideToMove == session.PlayerColor;
+    private bool CanInteract => session.Screen == Screen.Playing && table.Game is { CanMove: true };
+    private Board Board => table.Game!.Board;
+    private bool HasSelection => Selected != Square.None || Dragging || PromotionPending;
 
     public Rectangle PromotionRect(int index)
     {
@@ -30,14 +37,18 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
 
     public void Update()
     {
-        layout.Flipped = settings.RotateBoard && session is { PlayerColor: Piece.Black, ShowsGameBoard: true };
+        layout.Flipped = ShouldFlip();
 
         if (!CanInteract)
         {
-            if (Selected != Square.None || Dragging || PromotionPending)
+            if (HasSelection)
                 Deselect();
             return;
         }
+
+        // A takeback or snapshot can change the position under a selection.
+        if (HasSelection && _selectionHash != Board.Hash)
+            Deselect();
 
         var mouse = Raylib.GetMousePosition();
         if (Raylib.IsMouseButtonPressed(MouseButton.Left))
@@ -45,6 +56,11 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
         else if (Raylib.IsMouseButtonReleased(MouseButton.Left))
             OnRelease(mouse);
     }
+
+    private bool ShouldFlip()
+        => session.ShowsGameBoard
+           && table.Game is { LocalSeat: Seat.Black } game
+           && (game.IsOnline || settings.RotateBoard);
 
     private void OnPress(Vector2 mouse)
     {
@@ -64,8 +80,8 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
         if (Selected != Square.None && TryMoveTo(square))
             return;
 
-        var piece = session.Board.PieceAt(square);
-        if (piece != Piece.None && Piece.ColorOf(piece) == session.Board.SideToMove)
+        var piece = Board.PieceAt(square);
+        if (piece != Piece.None && Piece.ColorOf(piece) == Board.SideToMove)
         {
             Select(square);
             DragFrom = square;
@@ -119,10 +135,11 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
     private void Select(int square)
     {
         Selected = square;
+        _selectionHash = Board.Hash;
         _moves.Clear();
 
         var list = new MoveList();
-        MoveGenerator.Generate(session.Board, ref list);
+        MoveGenerator.Generate(Board, ref list);
         for (var i = 0; i < list.Count; i++)
             if (list[i].From == square)
                 _moves.Add(list[i]);
@@ -130,7 +147,7 @@ public sealed class BoardInteraction(GameSession session, BoardLayout layout, Us
 
     private void Play(Move move)
     {
-        session.Play(move);
+        table.Game!.Choose(move);
         Deselect();
     }
 

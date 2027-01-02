@@ -37,7 +37,7 @@ public sealed class OnlineGame : IMoveTarget
     public bool IsMovePending => _pendingUci is not null;
     public bool IsTimed => _header.TimeControl is not null;
     public Board Board => _timeline.Board;
-    public IReadOnlyList<ChessEngine.Game.Matches.PlayedMove> PlayedMoves => _timeline.Moves;
+    public IReadOnlyList<PlayedMove> PlayedMoves => _timeline.Moves;
     public Seat Turn => Board.Turn();
     public int NextPly => _moves.Count + 1;
 

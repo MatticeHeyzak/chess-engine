@@ -1,8 +1,11 @@
 ﻿using ChessEngine.Core.BoardState;
 using ChessEngine.Core.Main;
 using ChessEngine.Ui.Appearance;
+using ChessEngine.Ui.Online;
+using ChessEngine.Ui.Play;
 using ChessEngine.Ui.Updates;
 using Raylib_cs;
+
 namespace ChessEngine.Ui.Renderer;
 
 public sealed class PositionEditorRenderer(
@@ -10,7 +13,9 @@ public sealed class PositionEditorRenderer(
     PositionEditor editor,
     BoardLayout layout,
     EditorPanelLayout panel,
-    PositionEditorInteraction interaction) : IRenderer
+    PositionEditorInteraction interaction,
+    BotGames bots,
+    HostSetup hostSetup) : IRenderer
 {
     private const float DragScale = 1.1f;
     private const int ButtonFontSize = 18, MessageFontSize = 16;
@@ -55,11 +60,17 @@ public sealed class PositionEditorRenderer(
         DrawInvalidPositionsToggle();
         DrawClearAndReset();
         DrawMessage();
-        DrawPlayButtons();
+
+        if (session.IsEditingForHost)
+            DrawUsePosition();
+        else
+            DrawPlayButtons();
 
         if (Gui.Button(panel.BackButton, "Back", fontSize: 20) || Raylib.IsKeyPressed(KeyboardKey.Escape))
-            session.ToMenu();
+            Leave();
     }
+
+    private void Leave() => session.Show(session.IsEditingForHost ? Screen.HostLobby : Screen.Menu);
 
     private void DrawPalette()
     {
@@ -113,8 +124,21 @@ public sealed class PositionEditorRenderer(
             // SideChoice.White and SideChoice.Black have the same values as the piece colours.
             if (Gui.Button(panel.PlayButton(color), $"Play {ColorNames[color]}", primary: true,
                     fontSize: ButtonFontSize, enabled: editor.IsPlayable))
-                session.StartFrom(editor.ToFen(), (SideChoice)color);
+                bots.StartFrom(editor.ToFen(), (SideChoice)color);
         }
+    }
+
+    private void DrawUsePosition()
+    {
+        var left = panel.PlayButton(Piece.White);
+        var right = panel.PlayButton(Piece.Black);
+        var area = left with { Width = right.X + right.Width - left.X };
+
+        if (!Gui.Button(area, "Use this position", primary: true, fontSize: ButtonFontSize, enabled: editor.IsPlayable))
+            return;
+
+        hostSetup.CustomFen = editor.ToFen();
+        session.Show(Screen.HostLobby);
     }
 
     private void DrawHeldPiece()

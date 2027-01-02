@@ -1,10 +1,12 @@
 using ChessEngine.Core.Main;
+using ChessEngine.Ui.Play;
 using ChessEngine.Ui.Updates;
 using Raylib_cs;
 
 namespace ChessEngine.Ui.Renderer;
 
-public class PieceRenderer(GameSession session, BoardLayout layout, BoardInteraction interaction) : IRenderer
+public class PieceRenderer(GameSession session, Table table, BoardLayout layout, BoardInteraction interaction)
+    : IRenderer
 {
     private const float DragScale = 1.1f;
     private readonly PieceTextures _textures = new();
@@ -17,7 +19,7 @@ public class PieceRenderer(GameSession session, BoardLayout layout, BoardInterac
         if (!session.ShowsGameBoard)
             return;
 
-        var board = session.DisplayBoard;
+        var board = table.DisplayBoard;
         for (var square = 0; square < Square.Count; square++)
         {
             if (square == interaction.DragFrom)

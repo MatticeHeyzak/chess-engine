@@ -6,6 +6,10 @@ namespace ChessEngine.Ui;
 public static class Gui
 {
     private const int WrappedLineSpacing = 2;
+    private const int MinFittedSize = 10;
+    private const int TitleSize = 32;
+    private const int PanelPadding = 32;
+    private const int CellGap = 8;
 
     private static bool _clickUsed;
 
@@ -39,6 +43,16 @@ public static class Gui
         Raylib.DrawText(text, (int)(r.X + (r.Width - w) / 2), (int)(r.Y + (r.Height - size) / 2), size, color);
     }
 
+    /// <summary>Centred text that shrinks until it fits the width.</summary>
+    public static void TextFitted(string text, Rectangle r, int maxSize, Color color)
+    {
+        var size = maxSize;
+        while (size > MinFittedSize && Raylib.MeasureText(text, size) > r.Width)
+            size--;
+
+        TextCentered(text, r, size, color);
+    }
+
     public static bool Button(Rectangle r, string text, bool primary = false, int fontSize = 22, bool enabled = true)
     {
         var hover = enabled && Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(), r);
@@ -49,6 +63,33 @@ public static class Gui
         Raylib.DrawRectangleRounded(r, 0.25f, 10, enabled ? color : Theme.Button);
         TextCentered(text, r, fontSize, enabled ? Theme.Text : Theme.TextDim);
         return enabled && Clicked(r);
+    }
+
+    /// <summary>Fills the window and draws a titled panel in the middle of it.</summary>
+    public static Rectangle ScreenPanel(float width, float height, string title)
+    {
+        Raylib.DrawRectangle(0, 0, Raylib.GetScreenWidth(), Raylib.GetScreenHeight(), Theme.Background);
+        return Panel(width, height, title);
+    }
+
+    /// <summary>A titled panel in the middle of the window, over whatever is already drawn.</summary>
+    public static Rectangle Panel(float width, float height, string title)
+    {
+        var panel = new Rectangle(
+            (Raylib.GetScreenWidth() - width) / 2, (Raylib.GetScreenHeight() - height) / 2, width, height);
+
+        Raylib.DrawRectangleRounded(panel, 0.05f, 12, Theme.Panel);
+        TextCentered(title, Row(panel, 14, 40), TitleSize, Theme.Text);
+        return panel;
+    }
+
+    public static Rectangle Row(Rectangle panel, float top, float height)
+        => new(panel.X + PanelPadding, panel.Y + top, panel.Width - PanelPadding * 2, height);
+
+    public static Rectangle Cell(Rectangle row, int index, int count)
+    {
+        var width = (row.Width - CellGap * (count - 1)) / count;
+        return new Rectangle(row.X + index * (width + CellGap), row.Y, width, row.Height);
     }
 
     /// <summary>Draws text word-wrapped to the width of <paramref name="area"/>.</summary>

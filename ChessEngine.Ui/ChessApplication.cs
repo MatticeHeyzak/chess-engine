@@ -16,6 +16,7 @@ public class ChessApplication(IEnumerable<IRenderer> renderers, List<IUpdatable>
         Raylib.InitWindow(Settings.ScreenWidth, Settings.ScreenHeight, Settings.WindowTitle);
         Raylib.SetWindowSize(Settings.MinWidth, Settings.MinHeight);
         Raylib.SetTargetFPS(Settings.Fps);
+        Raylib.SetExitKey(KeyboardKey.Null);
 
         foreach (var renderer in _renderers)
             renderer.Load();
