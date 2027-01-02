@@ -19,7 +19,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\ChessEngine.Core\ChessEngine.Core.csproj" />
+        <ProjectReference Include="..\ChessEngine.Core\ChessEngine.Core.csproj" />
+        <ProjectReference Include="..\ChessEngine.Game\ChessEngine.Game.csproj" />
+        <ProjectReference Include="..\ChessEngine.Net.Protocol\ChessEngine.Net.Protocol.csproj" />
+        <ProjectReference Include="..\ChessEngine.Server\ChessEngine.Server.csproj" />
     </ItemGroup>
 
 </Project>
