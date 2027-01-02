@@ -10,10 +10,13 @@
         <SelfContained>true</SelfContained>
         <PublishSingleFile>true</PublishSingleFile>
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\ChessEngine.Core\ChessEngine.Core.csproj" />
+      <ProjectReference Include="..\ChessEngine.Net.Protocol\ChessEngine.Net.Protocol.csproj" />
+      <ProjectReference Include="..\ChessEngine.Server\ChessEngine.Server.csproj" />
     </ItemGroup>
 
     <ItemGroup>

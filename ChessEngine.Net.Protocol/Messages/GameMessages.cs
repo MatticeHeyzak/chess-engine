@@ -21,7 +21,7 @@ public sealed record MoveApplied(
     ClockTimes? Clocks,
     Seat Turn,
     long SpentMs,
-    long ServerTImeUtcMs) : IMessage;
+    long ServerTimeUtcMs) : IMessage;
 
 /// <summary>A move the host refused, so the client can roll back.</summary>
 public sealed record MoveRejected(int Ply, string Uci, MoveRejection Reason) : IMessage;
