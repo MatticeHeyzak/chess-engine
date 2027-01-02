@@ -41,8 +41,10 @@ internal sealed class AdmissionDesk(RoomState room, JoinPolicy policy, AbsenceMo
         slot.Link?.Close();
         slot.Session.Acknowledge(request.Hello.LastAck);
         Welcome(slot, request.Link);
-        SendCurrentState(slot);
+
+        // The match resumes first, so the snapshot does not report it as still paused.
         absence.PlayerReturned(slot);
+        SendCurrentState(slot);
         return true;
     }
 

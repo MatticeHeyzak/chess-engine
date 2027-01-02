@@ -48,7 +48,7 @@ public sealed class JoinLobbyRenderer(
         inviteField.Draw(row with { Width = row.Width - 108 });
 
         if (Gui.Button(row with { X = row.X + row.Width - 100, Width = 100 }, "Paste", fontSize: FontSize))
-            inviteField.Text = Raylib.GetClipboardText_().Trim();
+            inviteField.Text = (Raylib.GetClipboardText_() ?? "").Trim();
     }
 
     private void DrawLanHosts(Rectangle panel)

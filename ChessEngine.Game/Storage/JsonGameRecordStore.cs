@@ -45,7 +45,7 @@ public sealed class JsonGameRecordStore(string directory, ILogger<JsonGameRecord
     private async Task WriteAsync(string path, GameRecord record, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(directory);
-        var temporaryPath = path + ".tmp";
+        var temporaryPath = $"{path}.{Environment.ProcessId}.tmp";
 
         await using (var stream = File.Create(temporaryPath))
         {

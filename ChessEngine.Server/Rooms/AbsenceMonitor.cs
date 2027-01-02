@@ -32,9 +32,17 @@ internal sealed class AbsenceMonitor(RoomState room, ILogger logger)
 
         Report(slot, PresenceState.Connected);
 
-        if (room.Roster.OpponentOf(slot) is { AbsentSince: not null } opponent)
-            Report(opponent, opponent.IsGraceExpired ? PresenceState.GraceExpired : PresenceState.Reconnecting);
+        // Updates sent while this player was away were lost, so repeat where the opponent stands.
+        if (room.Roster.OpponentOf(slot) is { } opponent)
+            Report(opponent, StateOf(opponent));
     }
+
+    private static PresenceState StateOf(PlayerSlot slot) => slot switch
+    {
+        { AbsentSince: null } => PresenceState.Connected,
+        { IsGraceExpired: true } => PresenceState.GraceExpired,
+        _ => PresenceState.Reconnecting
+    };
 
     public void Tick()
     {

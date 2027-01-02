@@ -47,7 +47,7 @@ public sealed class TextField(int maxLength, string placeholder)
             _text = _text[..^1];
 
         if (Raylib.IsKeyDown(KeyboardKey.LeftControl) && Raylib.IsKeyPressed(KeyboardKey.V))
-            Text += Raylib.GetClipboardText_().Trim();
+            Text += (Raylib.GetClipboardText_() ?? "").Trim();
     }
 
     private void DrawText(Rectangle area)
